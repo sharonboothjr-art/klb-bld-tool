@@ -5,6 +5,8 @@
     "title": "Sample Janitorial Services",
     "agency": "VA Atlanta",
     "status": "New",
-    "deadline": "2027-01-15"
+    "deadline": "2027-01-15",
+    "assigned_to": "",
+    "notes": ""
   }
 ]
