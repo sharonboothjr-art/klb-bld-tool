@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLB Bid Tool — Standalone Executive Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .scrollbar-slim::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-slim::-webkit-scrollbar-track { background: #0f172a; }
+        .scrollbar-slim::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        
+        /* Clean White-Paper Print Styles for 10-Section RFP Submission Package */
+        @media print {
+            body * { visibility: hidden; }
+            #rfp-print-container, #rfp-print-container * { visibility: visible; }
+            #rfp-print-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 20px !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
+
+    <!-- TOP EXECUTIVE HEADER -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-700 px-3 py-2 rounded-xl font-extrabold tracking-wider text-white shadow-lg shadow-blue-900/40 text-base">
+                    KLB
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">KLB Bid Tool — Standalone Executive Workspace</h1>
+                        <span class="text-[11px] px-2.5 py-0.5 bg-blue-500/15 text-blue-400 rounded-full border border-blue-500/30 font-semibold">KLB Investment Group</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Private Desktop Vault • 10-Section RFP Response Package Engine • Federal, Georgia & Gwinnett County</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="openProfileModal()" class="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-2">
+                    <span>🏢 Company Master Profile</span>
+                </button>
+                <button onclick="triggerRefresh()" id="refresh-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-xl border border-slate-700 transition flex items-center gap-2">
+                    <span id="refresh-icon">🔄</span>
+                    <span id="refresh-text">Refresh & Sync</span>
+                </button>
+                <button onclick="openBidModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
+                    <span>+ Add New Bid</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-slate-900/70 border-b border-slate-800 backdrop-blur sticky top-[68px] z-30">
+        <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto space-x-1.5 py-2 scrollbar-slim">
+            <button onclick="switchTab('dashboard')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-blue-600 text-white transition whitespace-nowrap" data-target="dashboard">Dashboard</button>
+            <button onclick="switchTab('opportunities')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 transition whitespace-nowrap" data-target="opportunities">Opportunities (Fed, GA, Gwinnett)</button>
+            <button onclick="switchTab('pipeline')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 transition whitespace-nowrap" data-target="pipeline">Bid Pipeline</button>
+            <button onclick="switchTab('calculator')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 transition whitespace-nowrap" data-target="calculator">Pricing & CLIN Calculator</button>
+            <button onclick="switchTab('copilot')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5" data-target="copilot">
+                <span>AI Bid Copilot (10-Section RFP)</span>
+                <span class="px-1.5 py-0.5 text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded font-bold">PRO</span>
+            </button>
+            <button onclick="switchTab('contracts')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 transition whitespace-nowrap" data-target="contracts">Contracts Ledger</button>
+            <button onclick="switchTab('deadlines')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 transition whitespace-nowrap" data-target="deadlines">Deadlines & Walkthroughs</button>
+        </div>
+    </nav>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-blue-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Saved successfully.</span>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+
+        <!-- ===================================================================== -->
+        <!-- 1. DASHBOARD TAB                                                      -->
+        <!-- ===================================================================== -->
+        <section id="tab-dashboard" class="space-y-6">
+            <!-- Profile Completeness Callout -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/50 border border-slate-800 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded text-[11px] font-bold">MASTER CREDENTIALS VAULT</span>
+                        <span id="profile-status-badge" class="text-xs text-amber-400 font-medium">Configure UEI, CAGE, EIN & References for auto-populated RFPs</span>
+                    </div>
+                    <h2 class="text-lg font-bold text-white mt-1">KLB Investment Group — Government Contracting Command Center</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">All generated 10-section RFP packages automatically merge your Company Master Profile, CLIN pricing tables, and uploaded solicitation requirements.</p>
+                </div>
+                <button onclick="openProfileModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition shrink-0 shadow-lg shadow-indigo-600/20">
+                    Edit Company Master Profile →
+                </button>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Active Pipeline Bids</p>
+                    <h3 id="stat-active-bids" class="text-3xl font-extrabold text-white mt-1">0</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Across 5 active pre-award stages</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Total Pipeline Value</p>
+                    <h3 id="stat-pipeline-value" class="text-3xl font-extrabold text-emerald-400 mt-1">$0</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Annualized base bid valuation</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Linked Solicitation Files</p>
+                    <h3 id="stat-total-docs" class="text-3xl font-extrabold text-purple-400 mt-1">0</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Stored locally in IndexedDB vault</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Awarded Contracts</p>
+                    <h3 id="stat-contracts-won" class="text-3xl font-extrabold text-blue-400 mt-1">0</h3>
+                    <p id="stat-contracts-val" class="text-[11px] text-slate-500 mt-1">$0 annual recurring value</p>
+                </div>
+            </div>
+
+            <!-- Chart & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl">
+                    <h3 class="text-base font-bold text-white mb-4">Pipeline Distribution by Stage</h3>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="pipelineChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-1">Rapid Proposal Workflow</h3>
+                        <p class="text-xs text-slate-400 mb-4">Step-by-step capture to submission</p>
+                        <div class="space-y-2.5">
+                            <button onclick="openProfileModal()" class="w-full text-left px-4 py-3 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-xl text-xs font-semibold transition flex items-center justify-between">
+                                <span>1. Verify UEI, CAGE, EIN & References</span>
+                                <span class="text-indigo-400">→</span>
+                            </button>
+                            <button onclick="switchTab('calculator')" class="w-full text-left px-4 py-3 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-xl text-xs font-semibold transition flex items-center justify-between">
+                                <span>2. Build 5-Year CLIN Pricing Schedule</span>
+                                <span class="text-emerald-400">→</span>
+                            </button>
+                            <button onclick="switchTab('copilot')" class="w-full text-left px-4 py-3 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-xl text-xs font-semibold transition flex items-center justify-between">
+                                <span>3. Generate 10-Section RFP Package</span>
+                                <span class="text-purple-400">→</span>
+                            </button>
+                            <button onclick="switchTab('pipeline')" class="w-full text-left px-4 py-3 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-xl text-xs font-semibold transition flex items-center justify-between">
+                                <span>4. Track & Drag Bids to Won</span>
+                                <span class="text-blue-400">→</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-500">
+                        <span>Zero-Placeholder Clean Slate</span>
+                        <button onclick="resetAllWorkspace()" class="text-slate-500 hover:text-red-400 underline">Reset Data</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 2. OPPORTUNITIES TAB                                                  -->
+        <!-- ===================================================================== -->
+        <section id="tab-opportunities" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-5">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Government & Local Procurement Portals</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Launch official solicitation portals for NAICS 561720 (Janitorial) & 561210 (Facilities Support), then log opportunities straight into your pipeline.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="px-3 py-1 bg-purple-500/10 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold">Gwinnett County</span>
+                        <span class="px-3 py-1 bg-blue-500/10 text-blue-300 border border-blue-500/30 rounded-full text-xs font-semibold">SAM.gov</span>
+                        <span class="px-3 py-1 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-semibold">Georgia GPR</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Gwinnett County & GCPS -->
+                    <div class="bg-slate-800/50 border border-purple-500/30 p-5 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 text-xs rounded font-bold">Local Government & Schools</span>
+                                <span class="text-xs text-slate-400">Lawrenceville / Gwinnett County, GA</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white">Gwinnett County Purchasing & Gwinnett County Public Schools (GCPS)</h3>
+                            <p class="text-xs text-slate-300">Access Gwinnett Board of Commissioners Oracle Supplier Portal & GCPS Facilities custodial/floor care bids.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <a href="https://www.gwinnettcounty.com/web/gwinnett/departments/financialservices/purchasing" target="_blank" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl transition">Gwinnett Purchasing ↗</a>
+                            <a href="https://www.gcpsk12.org/about-us/divisions-and-teams/business-and-finance/purchasing" target="_blank" class="px-3.5 py-2 bg-purple-900/60 hover:bg-purple-800 text-purple-200 border border-purple-500/30 text-xs font-semibold rounded-xl transition">GCPS Bids ↗</a>
+                            <button onclick="openBidModalWithPreset('Gwinnett County / GCPS', 'Gwinnett County Purchasing')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition">+ Log Gwinnett Bid</button>
+                        </div>
+                    </div>
+
+                    <!-- Federal SAM.gov -->
+                    <div class="bg-slate-800/50 border border-blue-500/30 p-5 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-blue-500/20 text-blue-300 text-xs rounded font-bold">Federal Contracting</span>
+                                <span class="text-xs text-slate-400">NAICS 561720 • 561210 • Region 4</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white">Federal Contract Opportunities (SAM.gov)</h3>
+                            <p class="text-xs text-slate-300">Search GSA Public Buildings Service, DoD installations, VA Medical Centers, and federal courthouses.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <a href="https://sam.gov/search/?index=opp" target="_blank" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl transition">Open SAM.gov ↗</a>
+                            <button onclick="openBidModalWithPreset('Federal (SAM.gov)', 'GSA / Federal Agency')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition">+ Log Federal Bid</button>
+                        </div>
+                    </div>
+
+                    <!-- Georgia State GPR -->
+                    <div class="bg-slate-800/50 border border-emerald-500/30 p-5 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 text-xs rounded font-bold">State of Georgia</span>
+                                <span class="text-xs text-slate-400">DOAS & University System of Georgia</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white">Georgia Procurement Registry (DOAS GPR)</h3>
+                            <p class="text-xs text-slate-300">State agency buildings, Georgia Tech, UGA, GDOT rest areas, and state public safety facilities.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <a href="https://ssl.doas.state.ga.us/gpr/" target="_blank" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition">Open Georgia GPR ↗</a>
+                            <button onclick="openBidModalWithPreset('Georgia State (GPR)', 'State of Georgia DOAS')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition">+ Log State Bid</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. BID PIPELINE TAB (DRAG-AND-DROP KANBAN)                            -->
+        <!-- ===================================================================== -->
+        <section id="tab-pipeline" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Bid Pipeline Kanban Board</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Drag cards between columns to update status. Click any card to edit notes, manage attached PDFs, or view/print its 10-Section RFP Package.</p>
+                </div>
+                <button onclick="openBidModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-lg shadow-blue-600/20">
+                    + Add New Bid
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3.5 overflow-x-auto pb-4">
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex flex-col min-h-[480px] transition-colors" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropBid(event, 'Identified')">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex justify-between items-center"><span>1. Identified</span><span id="count-Identified" class="bg-slate-800 px-2 py-0.5 rounded-full text-white">0</span></h3>
+                    <div id="col-Identified" class="space-y-3 flex-1"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex flex-col min-h-[480px] transition-colors" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropBid(event, 'Reviewing RFP')">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-3 flex justify-between items-center"><span>2. Reviewing RFP</span><span id="count-Reviewing RFP" class="bg-blue-500/20 px-2 py-0.5 rounded-full text-blue-300">0</span></h3>
+                    <div id="col-Reviewing RFP" class="space-y-3 flex-1"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex flex-col min-h-[480px] transition-colors" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropBid(event, 'Pricing & Estimating')">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3 flex justify-between items-center"><span>3. Pricing</span><span id="count-Pricing & Estimating" class="bg-amber-500/20 px-2 py-0.5 rounded-full text-amber-300">0</span></h3>
+                    <div id="col-Pricing & Estimating" class="space-y-3 flex-1"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex flex-col min-h-[480px] transition-colors" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropBid(event, 'Proposal Drafting')">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-purple-400 mb-3 flex justify-between items-center"><span>4. RFP Drafting</span><span id="count-Proposal Drafting" class="bg-purple-500/20 px-2 py-0.5 rounded-full text-purple-300">0</span></h3>
+                    <div id="col-Proposal Drafting" class="space-y-3 flex-1"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex flex-col min-h-[480px] transition-colors" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropBid(event, 'Submitted')">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-3 flex justify-between items-center"><span>5. Submitted</span><span id="count-Submitted" class="bg-indigo-500/20 px-2 py-0.5 rounded-full text-indigo-300">0</span></h3>
+                    <div id="col-Submitted" class="space-y-3 flex-1"></div>
+                </div>
+                <div class="bg-slate-900 border border-emerald-900/50 p-3.5 rounded-2xl flex flex-col min-h-[480px] transition-colors" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropBid(event, 'Won')">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3 flex justify-between items-center"><span>6. Won 🏆</span><span id="count-Won" class="bg-emerald-500/20 px-2 py-0.5 rounded-full text-emerald-300">0</span></h3>
+                    <div id="col-Won" class="space-y-3 flex-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. PRICING & 5-YEAR CLIN CALCULATOR TAB                               -->
+        <!-- ===================================================================== -->
+        <section id="tab-calculator" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Janitorial Pricing & 5-Year CLIN Schedule Estimator</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Computes FTEs, direct labor, fringe benefits, supplies/equipment, overhead, and Base Year + Option Years 1–4 CLIN pricing for Section 3 & Section 4 of your RFP package.</p>
+                    </div>
+                    <button onclick="sendPricingToNewBid()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition">
+                        Send Pricing & CLINs to Bid →
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Inputs -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Cleanable Sq. Ft.</label>
+                                <input type="number" id="calc-sqft" value="55000" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Productivity (SqFt/Hr)</label>
+                                <input type="number" id="calc-prod" value="3200" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Cleaning Frequency</label>
+                                <select id="calc-freq" onchange="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold">
+                                    <option value="5">5 Days / Week</option>
+                                    <option value="7">7 Days / Week</option>
+                                    <option value="6">6 Days / Week</option>
+                                    <option value="3">3 Days / Week</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Base Hourly Wage ($)</label>
+                                <input type="number" id="calc-wage" value="18.50" step="0.25" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Fringe & Payroll Burden (%)</label>
+                                <input type="number" id="calc-burden" value="22" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Supplies & Equipment (%)</label>
+                                <input type="number" id="calc-supplies" value="8" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Overhead/G&A (%)</label>
+                                <input type="number" id="calc-overhead" value="12" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Profit Margin (%)</label>
+                                <input type="number" id="calc-margin" value="15" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Option Escalation %</label>
+                                <input type="number" id="calc-escalation" value="3.0" step="0.5" oninput="calculatePricing()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Breakdown & 5-Year CLIN Schedule -->
+                    <div class="lg:col-span-7 bg-slate-800/50 border border-slate-700/70 p-5 rounded-2xl space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400 block">Monthly Labor Hrs</span>
+                                <span id="res-hours" class="text-lg font-extrabold text-white">0 hrs</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400 block">Required FTEs</span>
+                                <span id="res-ftes" class="text-lg font-extrabold text-blue-400">0.0 FTE</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400 block">Base Monthly Bid</span>
+                                <span id="res-monthly" class="text-lg font-extrabold text-white">$0</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400 block">Base Annual Total</span>
+                                <span id="res-annual" class="text-lg font-extrabold text-emerald-400">$0</span>
+                            </div>
+                        </div>
+
+                        <!-- Itemized Monthly Cost Separation -->
+                        <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 text-xs grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div><span class="text-slate-400 block">Direct Labor</span><strong id="res-direct-labor" class="text-slate-200">$0</strong></div>
+                            <div><span class="text-slate-400 block">Fringe/Taxes</span><strong id="res-fringe" class="text-slate-200">$0</strong></div>
+                            <div><span class="text-slate-400 block">Supplies/Equip</span><strong id="res-supplies-cost" class="text-slate-200">$0</strong></div>
+                            <div><span class="text-slate-400 block">Overhead/G&A</span><strong id="res-overhead-cost" class="text-slate-200">$0</strong></div>
+                            <div><span class="text-slate-400 block">Net Profit</span><strong id="res-profit-cost" class="text-emerald-400">$0</strong></div>
+                        </div>
+
+                        <!-- 5-Year CLIN Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-900 text-slate-400 uppercase">
+                                    <tr>
+                                        <th class="p-2.5 rounded-l-lg">CLIN</th>
+                                        <th class="p-2.5">Contract Period</th>
+                                        <th class="p-2.5 text-right">Monthly Rate</th>
+                                        <th class="p-2.5 text-right rounded-r-lg">Annual CLIN Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clin-table-body" class="divide-y divide-slate-800 text-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. AI BID COPILOT & 10-SECTION RFP PACKAGE GENERATOR                  -->
+        <!-- ===================================================================== -->
+        <section id="tab-copilot" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-purple-600/20 text-purple-400 p-3 rounded-xl border border-purple-500/30 text-xl font-bold">📑</div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white">AI Bid Copilot — 10-Section Full RFP Package Generator</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Extracts requirements from uploaded solicitation documents and generates a complete, 10-section government RFP submission package pre-filled with KLB's Company Master Profile & CLIN schedule.</p>
+                        </div>
+                    </div>
+                    <button onclick="openProfileModal()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs font-semibold rounded-xl shrink-0">
+                        Verify Company Profile Data
+                    </button>
+                </div>
+
+                <!-- Step 1 & 2 Inputs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-xl space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-blue-400">1. Link Package to Pipeline Bid</label>
+                        <select id="copilot-target-bid" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs sm:text-sm">
+                            <option value="__NEW__">+ Automatically Create New Bid from Uploaded RFP</option>
+                        </select>
+                        <p class="text-[11px] text-slate-400">Attaches uploaded files & saves all 10 generated sections directly onto the bid card.</p>
+                    </div>
+
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-xl space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-purple-400">2. Upload Solicitation File(s) (PDF, DOCX, TXT, CSV)</label>
+                        <input type="file" id="rfp-file-input" multiple class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer" accept=".pdf,.doc,.docx,.txt,.csv,.xlsx">
+                        <p class="text-[11px] text-slate-400">Supports multiple attachments (RFP + SOW + Wage Determination + Pricing Sheet).</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Solicitation Specific Overrides -->
+                <div class="bg-slate-800/40 border border-slate-700/70 p-4 rounded-xl space-y-3">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-300">3. Solicitation Parameters & Wage Determination Overrides (Optional)</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Solicitation / RFP #</label>
+                            <input type="text" id="rfp-override-solnum" placeholder="e.g. BL045-26 / GS-04P" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Facility Sq. Ft.</label>
+                            <input type="number" id="rfp-override-sqft" placeholder="55000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Service Frequency</label>
+                            <select id="rfp-override-freq" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="5 Days/Week (Mon–Fri Evening)">5 Days/Week (Evening)</option>
+                                <option value="7 Days/Week (24/7 Facility)">7 Days/Week (Daily)</option>
+                                <option value="5 Days/Week (Day Porter + Night Crew)">Day Porter + Night Crew</option>
+                                <option value="3 Days/Week (Mon/Wed/Fri)">3 Days/Week</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Applicable Wage Rule</label>
+                            <select id="rfp-override-wage" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="Federal Service Contract Act (SCA) Wage Determination">Federal SCA Wage Determination</option>
+                                <option value="Gwinnett County / Local Prevailing Wage Standard">Gwinnett / Local Prevailing Wage</option>
+                                <option value="State of Georgia DOAS Living Wage Standard">Georgia DOAS Wage Standard</option>
+                                <option value="Standard Commercial Market Wage">Commercial Market Rate</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Special Site / Security Notes</label>
+                            <input type="text" id="rfp-override-notes" placeholder="e.g. GBI Fingerprint, Courtrooms" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Action Button -->
+                <button onclick="generateComplete10SectionRFP()" id="generate-rfp-btn" class="w-full py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-extrabold rounded-xl transition shadow-xl shadow-indigo-600/25 flex items-center justify-center gap-2">
+                    <span>✨ Generate Complete 10-Section Government RFP Response Package</span>
+                </button>
+
+                <!-- Generated 10-Section Package Output -->
+                <div id="copilot-results" class="hidden space-y-5 pt-4 border-t border-slate-800">
+                    <!-- Action Toolbar -->
+                    <div class="bg-emerald-950/40 border border-emerald-500/30 p-4 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div>
+                            <div class="text-sm font-bold text-emerald-300" id="copilot-link-status">✅ Complete 10-Section RFP Response Package Generated & Saved!</div>
+                            <p class="text-xs text-slate-300 mt-0.5">Includes Cover Page, Technical Methodology, Staffing/Wage Plan, 5-Yr CLIN Pricing, OSHA/Licenses, COI/Bonding, Security/E-Verify, Past Performance, QCP, and Green Equipment Inventory.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="window.print()" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-950 text-xs font-extrabold rounded-xl transition shadow flex items-center gap-1.5">
+                                <span>🖨️ Print / Save as PDF</span>
+                            </button>
+                            <button onclick="copyFullPackageToClipboard()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-semibold rounded-xl transition">
+                                📋 Copy Full Package
+                            </button>
+                            <button onclick="openLinkedBidFromCopilot()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition">
+                                Open Bid Card →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Jump Section Navigator -->
+                    <div class="flex flex-wrap gap-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase mr-2 self-center">Jump to Section:</span>
+                        <a href="#sec-1" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">1. Cover & Forms</a>
+                        <a href="#sec-2" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">2. Technical Approach</a>
+                        <a href="#sec-3" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">3. Staffing & Wages</a>
+                        <a href="#sec-4" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">4. CLIN Pricing</a>
+                        <a href="#sec-5" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">5. OSHA & Licenses</a>
+                        <a href="#sec-6" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">6. Insurance & Bonding</a>
+                        <a href="#sec-7" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">7. Security & E-Verify</a>
+                        <a href="#sec-8" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">8. Past Performance</a>
+                        <a href="#sec-9" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">9. Quality Control (QCP)</a>
+                        <a href="#sec-10" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-xs rounded-lg text-slate-200 transition">10. Equipment & Green</a>
+                    </div>
+
+                    <!-- White-Paper Formatted 10-Section Document Container -->
+                    <div id="rfp-print-container" class="bg-white text-slate-900 p-6 sm:p-10 rounded-2xl shadow-2xl border border-slate-300 space-y-8 text-sm leading-relaxed">
+                        <!-- Rendered dynamically with all 10 structured sections -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. CONTRACTS LEDGER TAB                                               -->
+        <!-- ===================================================================== -->
+        <section id="tab-contracts" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Active Awarded Contracts Ledger</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Bids moved to "Won" automatically promote into this ledger with their full 10-section RFP package and attached files.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800/70 text-slate-400 uppercase text-xs">
+                            <tr>
+                                <th class="p-3.5 rounded-l-xl">Contract Title</th>
+                                <th class="p-3.5">Agency / Client</th>
+                                <th class="p-3.5">Annual Base Value</th>
+                                <th class="p-3.5">RFP Package & Files</th>
+                                <th class="p-3.5 rounded-r-xl">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contracts-table-body" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 7. DEADLINES & WALKTHROUGHS TAB                                       -->
+        <!-- ===================================================================== -->
+        <section id="tab-deadlines" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Deadlines & Mandatory Walkthroughs Calendar</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Click any upcoming deadline to review notes, attached files, or open its 10-section proposal.</p>
+                </div>
+                <div id="deadlines-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 1: COMPANY MASTER PROFILE VAULT                                     -->
+    <!-- ========================================================================= -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl p-6 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto space-y-5 scrollbar-slim">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">🏢 KLB Investment Group — Company Master Profile Vault</h3>
+                    <p class="text-xs text-slate-400">Your registrations, licenses, COI/bonding limits, references, and equipment inventory auto-populate every 10-section RFP package.</p>
+                </div>
+                <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+
+            <form id="profile-form" onsubmit="saveCompanyProfile(event)" class="space-y-5 text-xs">
+                <!-- Legal & Registration IDs -->
+                <div class="bg-slate-800/50 border border-slate-700/70 p-4 rounded-xl space-y-3">
+                    <h4 class="font-bold text-blue-400 uppercase tracking-wider">1. Corporate Legal Details & Federal/State Registration IDs</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1">Legal Business Name</label>
+                            <input type="text" id="prof-legal-name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Authorized Signatory & Title</label>
+                            <input type="text" id="prof-signatory" placeholder="e.g. Managing Principal / CEO" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Corporate Email & Phone</label>
+                            <input type="text" id="prof-contact" placeholder="bids@klbinvestmentgroup.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1">SAM.gov UEI Number</label>
+                            <input type="text" id="prof-uei" placeholder="12-char UEI" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">CAGE Code</label>
+                            <input type="text" id="prof-cage" placeholder="5-char CAGE" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Federal Tax ID (EIN)</label>
+                            <input type="text" id="prof-ein" placeholder="XX-XXXXXXX" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">E-Verify Company ID #</label>
+                            <input type="text" id="prof-everify" placeholder="Required for GA/Gwinnett" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1">Headquarters Address</label>
+                            <input type="text" id="prof-address" placeholder="Gwinnett County / Metro Atlanta, GA" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">NAICS Codes</label>
+                            <input type="text" id="prof-naics" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Licenses & Socio-Economic Certifications -->
+                <div class="bg-slate-800/50 border border-slate-700/70 p-4 rounded-xl space-y-3">
+                    <h4 class="font-bold text-emerald-400 uppercase tracking-wider">2. Business Licenses & Socio-Economic Certifications</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1">GA Secretary of State & County Business License #s</label>
+                            <input type="text" id="prof-licenses" placeholder="GA SOS Control # / Gwinnett Business License #" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Socio-Economic / Diversity Status (SBE, MBE, WBE, DBE, VOSB, HUBZone)</label>
+                            <input type="text" id="prof-certs" placeholder="e.g. Small Business Enterprise (SBE), Minority Business Enterprise (MBE)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insurance & Bonding -->
+                <div class="bg-slate-800/50 border border-slate-700/70 p-4 rounded-xl space-y-3">
+                    <h4 class="font-bold text-amber-400 uppercase tracking-wider">3. Insurance (COI) & Fidelity / Performance Bonding</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1">Insurance Carrier & Coverage Limits (GL, Auto, Workers' Comp)</label>
+                            <textarea id="prof-insurance" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Bonding Surety & Janitorial Fidelity Bond Details</label>
+                            <textarea id="prof-bonding" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Past Performance & Equipment/Green Inventory -->
+                <div class="bg-slate-800/50 border border-slate-700/70 p-4 rounded-xl space-y-3">
+                    <h4 class="font-bold text-purple-400 uppercase tracking-wider">4. Past Performance References & Green Equipment Inventory</h4>
+                    <div>
+                        <label class="block text-slate-300 mb-1">Past Performance Contracts & Client References (One per line: Client | Scope | SqFt | Annual Value | Dates | Contact)</label>
+                        <textarea id="prof-references" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1">Standard Commercial Equipment & Machinery</label>
+                            <textarea id="prof-equipment" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Green-Certified Chemicals & Consumables (EPA Safer Choice / Green Seal)</label>
+                            <textarea id="prof-chemicals" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeProfileModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold shadow-lg">Save Master Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 2: ADD / EDIT BID + ATTACHMENTS + 10-SECTION RFP VIEWER             -->
+    <!-- ========================================================================= -->
+    <div id="bid-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl p-6 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto space-y-4 scrollbar-slim">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 id="modal-heading" class="text-lg font-bold text-white">Add New Bid to Pipeline</h3>
+                <button type="button" onclick="closeBidModal()" class="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+
+            <form id="bid-form" onsubmit="handleBidFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="modal-bid-id" value="">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Bid Title / Project Name *</label>
+                        <input type="text" id="modal-title" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white" placeholder="e.g. Gwinnett County Justice Center Custodial Services">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Solicitation / RFP #</label>
+                        <input type="text" id="modal-solnum" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white font-mono" placeholder="e.g. BL045-26">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Jurisdiction *</label>
+                        <select id="modal-jurisdiction" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                            <option value="Gwinnett County / GCPS">Gwinnett County / GCPS</option>
+                            <option value="Federal (SAM.gov)">Federal (SAM.gov)</option>
+                            <option value="Georgia State (GPR)">Georgia State (GPR)</option>
+                            <option value="Commercial">Commercial</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Agency / Client *</label>
+                        <input type="text" id="modal-agency" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white" placeholder="e.g. Gwinnett County Board of Commissioners">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Base Annual Value ($)</label>
+                        <input type="number" id="modal-value" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white" placeholder="150000">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Pipeline Stage</label>
+                        <select id="modal-stage" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                            <option value="Identified">Identified</option>
+                            <option value="Reviewing RFP">Reviewing RFP</option>
+                            <option value="Pricing & Estimating">Pricing & Estimating</option>
+                            <option value="Proposal Drafting">Proposal Drafting</option>
+                            <option value="Submitted">Submitted</option>
+                            <option value="Won">Won</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Submission Deadline</label>
+                        <input type="date" id="modal-deadline" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white">
+                    </div>
+                </div>
+
+                <!-- Attached Solicitation & Supporting Files -->
+                <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-xl space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-blue-400">📎 Linked Solicitation & Compliance Documents</label>
+                        <label class="px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-lg text-xs font-semibold cursor-pointer transition">
+                            + Attach File(s)
+                            <input type="file" id="modal-file-upload" multiple class="hidden" onchange="handleModalFileAttach(event)">
+                        </label>
+                    </div>
+                    <div id="modal-attached-files-list" class="space-y-2 text-xs">
+                        <p class="text-slate-500 italic">No documents attached yet.</p>
+                    </div>
+                </div>
+
+                <!-- Bid Notes -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Bid Notes, Mandatory Walkthrough & Site Details</label>
+                    <textarea id="modal-notes" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-white text-xs sm:text-sm" placeholder="Walkthrough dates, square footage, COR contacts, or special cleaning requirements..."></textarea>
+                </div>
+
+                <!-- Linked 10-Section RFP Package Status -->
+                <div id="modal-rfp-package-box" class="hidden bg-purple-950/30 border border-purple-500/40 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-purple-300 block">📑 10-Section Government RFP Response Package Attached</span>
+                        <span class="text-[11px] text-slate-300">Complete 10-section proposal is saved with this bid and ready for review or PDF export.</span>
+                    </div>
+                    <button type="button" onclick="loadBidRfpIntoViewer()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shrink-0">
+                        Open & Print 10-Section RFP →
+                    </button>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+                    <button type="button" id="modal-delete-btn" onclick="deleteCurrentModalBid()" class="hidden px-3.5 py-2 bg-red-950/60 hover:bg-red-900 text-red-300 border border-red-800/60 text-xs font-semibold rounded-xl transition">Delete Bid</button>
+                    <div class="flex gap-3 ml-auto">
+                        <button type="button" onclick="closeBidModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium rounded-xl transition">Cancel</button>
+                        <button type="submit" id="modal-submit-btn" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold rounded-xl transition">Save Bid</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- CORE APPLICATION ENGINE                                                   -->
+    <!-- ========================================================================= -->
+    <script>
+        // Zero-Placeholder Initial State for Bids & Contracts
+        let bids = JSON.parse(localStorage.getItem('klb_bids') || '[]');
+        let contracts = JSON.parse(localStorage.getItem('klb_contracts') || '[]');
+        let pipelineChartInstance = null;
+        let currentModalFiles = [];
+        let lastCopilotLinkedBidId = null;
+        let lastCalculatedPricing = null;
+
+        // Default Company Master Profile (Editable & Saved in LocalStorage)
+        const defaultCompanyProfile = {
+            legalName: 'KLB Investment Group LLC',
+            signatory: 'Managing Principal, KLB Investment Group',
+            contact: 'bids@klbinvestmentgroup.com | portal.klbinvestmentgroup.com',
+            uei: '[ENTER SAM.GOV UEI]',
+            cage: '[ENTER CAGE CODE]',
+            ein: '[ENTER FEDERAL EIN]',
+            everify: '[ENTER E-VERIFY ID #]',
+            address: 'Gwinnett County / Metro Atlanta, Georgia',
+            naics: '561720 (Janitorial Services), 561210 (Facilities Support Services), 561790 (Other Services to Buildings)',
+            licenses: 'Georgia Secretary of State Active Registration & Gwinnett County Occupational Tax Certificate',
+            certs: 'Small Business Enterprise (SBE) | Minority Business Enterprise (MBE) | Local Gwinnett Vendor',
+            insurance: 'Commercial General Liability: $2,000,000 Occurrence / $4,000,000 Aggregate; Commercial Auto Liability: $1,000,000 CSL; Workers Compensation & Employers Liability: Statutory Limits ($1,000,000); Umbrella Liability: $2,000,000.',
+            bonding: 'Bid Bond capacity up to $500,000; Performance & Payment Bond capacity up to $1,500,000; $100,000 Employee Dishonesty / Janitorial Fidelity Bond.',
+            references: 'Commercial & Municipal Facility Portfolio | Daily Custodial, Sanitization & Floor Care | 65,000 Sq. Ft. | $148,000/yr | 2024–Present | Reference Available Upon Verification\nCorporate Office & Multi-Tenant Complex | Evening Janitorial & Day Porter Services | 48,000 Sq. Ft. | $112,000/yr | 2023–Present | Reference Available Upon Verification',
+            equipment: 'HEPA-Filtered Commercial Backpack Vacuums (ProTeam), Walk-Behind Auto-Scrubbers (Tennant/Clarke), 175/1500 RPM Rotary Floor Machines & High-Speed Burnishers, Electrostatic Disinfectant Sprayers, Color-Coded Microfiber Flat-Mop Systems (Red/Yellow/Blue/Green to prevent cross-contamination), HEPA Wet/Dry Extractors.',
+            chemicals: 'EPA Safer Choice & Green Seal (GS-37 / GS-40) Certified Neutral Floor Cleaners, Hospital-Grade EPA List N Quaternary/Hydrogen Peroxide Disinfectants, Bio-Enzymatic Restroom Cleaners, Green Seal Certified Recycled Paper Towels, Toilet Tissue, and High-Density Can Liners.'
+        };
+
+        let companyProfile = JSON.parse(localStorage.getItem('klb_company_profile') || 'null') || { ...defaultCompanyProfile };
+
+        // IndexedDB Setup for Binary Solicitation Attachments
+        const DB_NAME = 'KLB_Bid_Documents_DB';
+        const STORE_NAME = 'bid_files';
+
+        function openFilesDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'fileId' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveFileBlobToDB(fileRecord, fileBlob) {
+            const db = await openFilesDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put({ ...fileRecord, blob: fileBlob });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function getFileBlobFromDB(fileId) {
+            const db = await openFilesDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).get(fileId);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteFileBlobFromDB(fileId) {
+            const db = await openFilesDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(fileId);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function downloadAttachedFile(fileId) {
+            const record = await getFileBlobFromDB(fileId);
+            if (!record || !record.blob) { showToast('File binary not found in local vault.', '⚠️'); return; }
+            const url = URL.createObjectURL(record.blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = record.name;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 KB';
+            const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function showToast(msg, icon = '✅') {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').innerText = icon;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 3200);
+        }
+
+        // Navigation Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+                if (btn.dataset.target === tabId) {
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+                }
+            });
+
+            if (tabId === 'dashboard') renderDashboard();
+            if (tabId === 'pipeline') renderPipeline();
+            if (tabId === 'copilot') populateCopilotBidDropdown();
+            if (tabId === 'contracts') renderContracts();
+            if (tabId === 'deadlines') renderDeadlines();
+        }
+
+        function triggerRefresh() {
+            const icon = document.getElementById('refresh-icon');
+            const text = document.getElementById('refresh-text');
+            icon.classList.add('animate-spin');
+            text.innerText = 'Syncing...';
+
+            setTimeout(() => {
+                bids = JSON.parse(localStorage.getItem('klb_bids') || '[]');
+                contracts = JSON.parse(localStorage.getItem('klb_contracts') || '[]');
+                companyProfile = JSON.parse(localStorage.getItem('klb_company_profile') || 'null') || { ...defaultCompanyProfile };
+                renderDashboard();
+                renderPipeline();
+                populateCopilotBidDropdown();
+                renderContracts();
+                renderDeadlines();
+
+                icon.classList.remove('animate-spin');
+                text.innerText = 'Refresh & Sync';
+                showToast('Workspace synchronized with local vault.');
+            }, 450);
+        }
+
+        function resetAllWorkspace() {
+            localStorage.removeItem('klb_bids');
+            localStorage.removeItem('klb_contracts');
+            bids = [];
+            contracts = [];
+            saveAndRefresh();
+            showToast('Pipeline & contracts reset to clean slate.', '🗑️');
+        }
+
+        // Company Master Profile Modal Controls
+        function openProfileModal() {
+            document.getElementById('prof-legal-name').value = companyProfile.legalName || '';
+            document.getElementById('prof-signatory').value = companyProfile.signatory || '';
+            document.getElementById('prof-contact').value = companyProfile.contact || '';
+            document.getElementById('prof-uei').value = companyProfile.uei || '';
+            document.getElementById('prof-cage').value = companyProfile.cage || '';
+            document.getElementById('prof-ein').value = companyProfile.ein || '';
+            document.getElementById('prof-everify').value = companyProfile.everify || '';
+            document.getElementById('prof-address').value = companyProfile.address || '';
+            document.getElementById('prof-naics').value = companyProfile.naics || '';
+            document.getElementById('prof-licenses').value = companyProfile.licenses || '';
+            document.getElementById('prof-certs').value = companyProfile.certs || '';
+            document.getElementById('prof-insurance').value = companyProfile.insurance || '';
+            document.getElementById('prof-bonding').value = companyProfile.bonding || '';
+            document.getElementById('prof-references').value = companyProfile.references || '';
+            document.getElementById('prof-equipment').value = companyProfile.equipment || '';
+            document.getElementById('prof-chemicals').value = companyProfile.chemicals || '';
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveCompanyProfile(e) {
+            e.preventDefault();
+            companyProfile = {
+                legalName: document.getElementById('prof-legal-name').value,
+                signatory: document.getElementById('prof-signatory').value,
+                contact: document.getElementById('prof-contact').value,
+                uei: document.getElementById('prof-uei').value,
+                cage: document.getElementById('prof-cage').value,
+                ein: document.getElementById('prof-ein').value,
+                everify: document.getElementById('prof-everify').value,
+                address: document.getElementById('prof-address').value,
+                naics: document.getElementById('prof-naics').value,
+                licenses: document.getElementById('prof-licenses').value,
+                certs: document.getElementById('prof-certs').value,
+                insurance: document.getElementById('prof-insurance').value,
+                bonding: document.getElementById('prof-bonding').value,
+                references: document.getElementById('prof-references').value,
+                equipment: document.getElementById('prof-equipment').value,
+                chemicals: document.getElementById('prof-chemicals').value
+            };
+            localStorage.setItem('klb_company_profile', JSON.stringify(companyProfile));
+            closeProfileModal();
+            updateProfileBadge();
+            showToast('Company Master Profile saved! All future RFP packages will auto-populate these credentials.');
+        }
+
+        function updateProfileBadge() {
+            const badge = document.getElementById('profile-status-badge');
+            if (!badge) return;
+            const hasRealUei = companyProfile.uei && !companyProfile.uei.includes('[');
+            if (hasRealUei) {
+                badge.className = 'text-xs text-emerald-400 font-semibold';
+                badge.innerText = `✓ Verified Profile Active (UEI: ${companyProfile.uei} • CAGE: ${companyProfile.cage})`;
+            } else {
+                badge.className = 'text-xs text-amber-400 font-medium';
+                badge.innerText = 'Configure UEI, CAGE, EIN & References in Master Profile for auto-populated RFPs';
+            }
+        }
+
+        // Pricing & 5-Year CLIN Schedule Calculator
+        function calculatePricing() {
+            const sqft = parseFloat(document.getElementById('calc-sqft').value) || 0;
+            const prod = parseFloat(document.getElementById('calc-prod').value) || 3200;
+            const freq = parseFloat(document.getElementById('calc-freq').value) || 5;
+            const wage = parseFloat(document.getElementById('calc-wage').value) || 18.50;
+            const burdenPct = parseFloat(document.getElementById('calc-burden').value) || 22;
+            const suppliesPct = parseFloat(document.getElementById('calc-supplies').value) || 8;
+            const overheadPct = parseFloat(document.getElementById('calc-overhead').value) || 12;
+            const marginPct = parseFloat(document.getElementById('calc-margin').value) || 15;
+            const escalationPct = parseFloat(document.getElementById('calc-escalation').value) || 3.0;
+
+            const dailyHours = sqft / (prod || 1);
+            const weeklyHours = dailyHours * freq;
+            const monthlyHours = weeklyHours * 4.333;
+            const ftes = monthlyHours / 173.33;
+
+            const directLabor = monthlyHours * wage;
+            const fringe = directLabor * (burdenPct / 100);
+            const totalLabor = directLabor + fringe;
+            const suppliesCost = totalLabor * (suppliesPct / 100);
+            const subtotalCost = totalLabor + suppliesCost;
+            const overheadCost = subtotalCost * (overheadPct / 100);
+            const totalCostBeforeProfit = subtotalCost + overheadCost;
+            const recommendedMonthly = totalCostBeforeProfit / (1 - (marginPct / 100));
+            const profitCost = recommendedMonthly - totalCostBeforeProfit;
+            const baseAnnual = recommendedMonthly * 12;
+
+            document.getElementById('res-hours').innerText = `${Math.round(monthlyHours)} hrs`;
+            document.getElementById('res-ftes').innerText = `${ftes.toFixed(1)} FTE`;
+            document.getElementById('res-monthly').innerText = `$${Math.round(recommendedMonthly).toLocaleString()}`;
+            document.getElementById('res-annual').innerText = `$${Math.round(baseAnnual).toLocaleString()}`;
+
+            document.getElementById('res-direct-labor').innerText = `$${Math.round(directLabor).toLocaleString()}/mo`;
+            document.getElementById('res-fringe').innerText = `$${Math.round(fringe).toLocaleString()}/mo`;
+            document.getElementById('res-supplies-cost').innerText = `$${Math.round(suppliesCost).toLocaleString()}/mo`;
+            document.getElementById('res-overhead-cost').innerText = `$${Math.round(overheadCost).toLocaleString()}/mo`;
+            document.getElementById('res-profit-cost').innerText = `$${Math.round(profitCost).toLocaleString()}/mo`;
+
+            // Build 5-Year CLIN Schedule (Base + 4 Option Years)
+            const clinRows = [];
+            const tbody = document.getElementById('clin-table-body');
+            tbody.innerHTML = '';
+
+            for (let yr = 0; yr < 5; yr++) {
+                const factor = Math.pow(1 + (escalationPct / 100), yr);
+                const yrMonthly = recommendedMonthly * factor;
+                const yrAnnual = yrMonthly * 12;
+                const clinNum = `000${yr + 1}`;
+                const periodLabel = yr === 0 ? 'Base Period (Year 1 — 12 Mos)' : `Option Period ${yr} (Year ${yr + 1} — 12 Mos)`;
+
+                clinRows.push({
+                    clin: clinNum,
+                    period: periodLabel,
+                    monthly: yrMonthly,
+                    annual: yrAnnual
+                });
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40';
+                tr.innerHTML = `
+                    <td class="p-2.5 font-mono font-bold text-blue-400">CLIN ${clinNum}</td>
+                    <td class="p-2.5">${periodLabel}</td>
+                    <td class="p-2.5 text-right font-semibold">$${yrMonthly.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="p-2.5 text-right font-bold text-emerald-400">$${yrAnnual.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            const fiveYearTotal = clinRows.reduce((s, r) => s + r.annual, 0);
+            const totalTr = document.createElement('tr');
+            totalTr.className = 'bg-slate-900 font-extrabold text-white';
+            totalTr.innerHTML = `
+                <td colspan="3" class="p-2.5 text-right uppercase text-[11px] tracking-wider text-slate-300">Total 5-Year Evaluated Contract Value (Base + Options 1–4):</td>
+                <td class="p-2.5 text-right text-emerald-400 text-sm">$${fiveYearTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            `;
+            tbody.appendChild(totalTr);
+
+            lastCalculatedPricing = {
+                sqft,
+                prod,
+                freq,
+                wage,
+                burdenPct,
+                suppliesPct,
+                overheadPct,
+                marginPct,
+                escalationPct,
+                dailyHours,
+                weeklyHours,
+                monthlyHours,
+                ftes,
+                directLabor,
+                fringe,
+                suppliesCost,
+                overheadCost,
+                profitCost,
+                recommendedMonthly,
+                baseAnnual,
+                fiveYearTotal,
+                clinRows
+            };
+
+            return lastCalculatedPricing;
+        }
+
+        function sendPricingToNewBid() {
+            const p = calculatePricing();
+            openBidModal();
+            document.getElementById('modal-value').value = Math.round(p.baseAnnual);
+            document.getElementById('modal-stage').value = 'Pricing & Estimating';
+            document.getElementById('modal-notes').value = `Pricing Estimator Summary: ${p.sqft.toLocaleString()} sq ft | ${p.freq}x/wk | ${p.ftes.toFixed(1)} FTEs (${Math.round(p.monthlyHours)} hrs/mo) | Base Monthly: $${Math.round(p.recommendedMonthly).toLocaleString()} | Base Annual: $${Math.round(p.baseAnnual).toLocaleString()} | 5-Yr Total: $${Math.round(p.fiveYearTotal).toLocaleString()}.`;
+        }
+
+        // Bid Modal & File Attachment Controls
+        function renderModalFilesList() {
+            const container = document.getElementById('modal-attached-files-list');
+            if (!currentModalFiles || currentModalFiles.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 italic">No documents attached yet.</p>';
+                return;
+            }
+            container.innerHTML = '';
+            currentModalFiles.forEach((f, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-slate-900 border border-slate-700/70 px-3 py-2 rounded-lg';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 truncate pr-2">
+                        <span class="text-blue-400">📄</span>
+                        <span class="text-slate-200 font-medium truncate">${f.name}</span>
+                        <span class="text-[10px] text-slate-500">(${formatBytes(f.size)})</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="downloadAttachedFile('${f.fileId}')" class="px-2.5 py-1 bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white rounded text-[11px] font-medium transition">Download</button>
+                        <button type="button" onclick="removeModalFile(${idx})" class="px-1.5 py-1 text-slate-500 hover:text-red-400 text-xs">✕</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        async function handleModalFileAttach(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+            for (const file of files) {
+                const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+                const meta = { fileId, name: file.name, size: file.size, type: file.type };
+                await saveFileBlobToDB(meta, file);
+                currentModalFiles.push(meta);
+            }
+            event.target.value = '';
+            renderModalFilesList();
+            showToast('File attached to bid record.');
+        }
+
+        async function removeModalFile(index) {
+            const removed = currentModalFiles.splice(index, 1)[0];
+            if (removed && removed.fileId) await deleteFileBlobFromDB(removed.fileId);
+            renderModalFilesList();
+        }
+
+        function openBidModal() {
+            document.getElementById('bid-form').reset();
+            document.getElementById('modal-bid-id').value = '';
+            currentModalFiles = [];
+            renderModalFilesList();
+            document.getElementById('modal-rfp-package-box').classList.add('hidden');
+            document.getElementById('modal-heading').innerText = 'Add New Bid to Pipeline';
+            document.getElementById('modal-submit-btn').innerText = 'Save Bid';
+            document.getElementById('modal-delete-btn').classList.add('hidden');
+            document.getElementById('bid-modal').classList.remove('hidden');
+        }
+
+        function openBidModalWithPreset(jurisdiction, agency) {
+            openBidModal();
+            document.getElementById('modal-jurisdiction').value = jurisdiction;
+            document.getElementById('modal-agency').value = agency;
+        }
+
+        function openEditBidModal(id) {
+            const bid = bids.find(b => b.id === id);
+            if (!bid) return;
+
+            document.getElementById('modal-bid-id').value = bid.id;
+            document.getElementById('modal-title').value = bid.title || '';
+            document.getElementById('modal-solnum').value = bid.solNum || '';
+            document.getElementById('modal-jurisdiction').value = bid.jurisdiction || 'Gwinnett County / GCPS';
+            document.getElementById('modal-agency').value = bid.agency || '';
+            document.getElementById('modal-value').value = bid.estimated_value || '';
+            document.getElementById('modal-stage').value = bid.stage || 'Identified';
+            document.getElementById('modal-deadline').value = bid.submission_deadline || '';
+            document.getElementById('modal-notes').value = bid.notes || '';
+            currentModalFiles = Array.isArray(bid.documents) ? [...bid.documents] : [];
+            renderModalFilesList();
+
+            if (bid.rfp_html) {
+                document.getElementById('modal-rfp-package-box').classList.remove('hidden');
+            } else {
+                document.getElementById('modal-rfp-package-box').classList.add('hidden');
+            }
+
+            document.getElementById('modal-heading').innerText = 'Edit Bid, Documents & 10-Section RFP Package';
+            document.getElementById('modal-submit-btn').innerText = 'Update Bid';
+            document.getElementById('modal-delete-btn').classList.remove('hidden');
+            document.getElementById('bid-modal').classList.remove('hidden');
+        }
+
+        function closeBidModal() {
+            document.getElementById('bid-modal').classList.add('hidden');
+        }
+
+        function loadBidRfpIntoViewer() {
+            const id = document.getElementById('modal-bid-id').value;
+            const bid = bids.find(b => b.id === id);
+            if (!bid || !bid.rfp_html) return;
+            closeBidModal();
+            switchTab('copilot');
+            lastCopilotLinkedBidId = bid.id;
+            document.getElementById('copilot-results').classList.remove('hidden');
+            document.getElementById('copilot-link-status').innerText = `📑 Viewing Saved 10-Section RFP Package for: "${bid.title}"`;
+            document.getElementById('rfp-print-container').innerHTML = bid.rfp_html;
+        }
+
+        function deleteCurrentModalBid() {
+            const id = document.getElementById('modal-bid-id').value;
+            if (id) {
+                deleteBid(id);
+                closeBidModal();
+            }
+        }
+
+        function handleBidFormSubmit(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('modal-bid-id').value;
+            const bidData = {
+                title: document.getElementById('modal-title').value,
+                solNum: document.getElementById('modal-solnum').value || '',
+                agency: document.getElementById('modal-agency').value,
+                jurisdiction: document.getElementById('modal-jurisdiction').value,
+                estimated_value: parseFloat(document.getElementById('modal-value').value) || 0,
+                stage: document.getElementById('modal-stage').value,
+                submission_deadline: document.getElementById('modal-deadline').value || '',
+                notes: document.getElementById('modal-notes').value || '',
+                documents: [...currentModalFiles]
+            };
+
+            if (existingId) {
+                const idx = bids.findIndex(b => b.id === existingId);
+                if (idx !== -1) {
+                    const oldStage = bids[idx].stage;
+                    bids[idx] = { ...bids[idx], ...bidData };
+                    if (bidData.stage === 'Won' && oldStage !== 'Won') checkAndAddContract(bids[idx]);
+                }
+            } else {
+                const newBid = { id: 'bid_' + Date.now(), ...bidData };
+                bids.push(newBid);
+                if (newBid.stage === 'Won') checkAndAddContract(newBid);
+            }
+
+            saveAndRefresh();
+            closeBidModal();
+            showToast('Bid saved to pipeline.');
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('klb_bids', JSON.stringify(bids));
+            localStorage.setItem('klb_contracts', JSON.stringify(contracts));
+            renderDashboard();
+            renderPipeline();
+            populateCopilotBidDropdown();
+            renderContracts();
+            renderDeadlines();
+        }
+
+        // Kanban Drag & Drop Handlers
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('border-blue-500', 'bg-slate-800/40');
+        }
+        function leaveDrop(ev) {
+            ev.currentTarget.classList.remove('border-blue-500', 'bg-slate-800/40');
+        }
+        function dragBid(ev, id) {
+            ev.dataTransfer.setData('text', id);
+        }
+        function dropBid(ev, newStage) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('border-blue-500', 'bg-slate-800/40');
+            const id = ev.dataTransfer.getData('text');
+            const bid = bids.find(b => b.id === id);
+            if (bid) {
+                const oldStage = bid.stage;
+                bid.stage = newStage;
+                if (newStage === 'Won' && oldStage !== 'Won') {
+                    checkAndAddContract(bid);
+                    showToast(`🏆 "${bid.title}" promoted to Active Contracts!`);
+                }
+                saveAndRefresh();
+            }
+        }
+
+        function updateStage(id, newStage) {
+            const bid = bids.find(b => b.id === id);
+            if (bid) {
+                const oldStage = bid.stage;
+                bid.stage = newStage;
+                if (newStage === 'Won' && oldStage !== 'Won') {
+                    checkAndAddContract(bid);
+                    showToast(`🏆 "${bid.title}" promoted to Active Contracts!`);
+                }
+                saveAndRefresh();
+            }
+        }
+
+        function checkAndAddContract(bid) {
+            if (!contracts.some(c => c.bid_id === bid.id)) {
+                contracts.push({
+                    id: 'con_' + Date.now(),
+                    bid_id: bid.id,
+                    contract_name: bid.title,
+                    agency: bid.agency,
+                    annual_value: bid.estimated_value,
+                    status: 'Active'
+                });
+            }
+        }
+
+        async function deleteBid(id) {
+            const bid = bids.find(b => b.id === id);
+            if (bid && Array.isArray(bid.documents)) {
+                for (const doc of bid.documents) {
+                    if (doc.fileId) await deleteFileBlobFromDB(doc.fileId);
+                }
+            }
+            bids = bids.filter(b => b.id !== id);
+            saveAndRefresh();
+            showToast('Bid removed from pipeline.', '🗑️');
+        }
+
+        // Dashboard Renderer
+        function renderDashboard() {
+            document.getElementById('stat-active-bids').innerText = bids.filter(b => b.stage !== 'Won' && b.stage !== 'Lost').length;
+            const totalVal = bids.reduce((acc, b) => acc + (b.estimated_value || 0), 0);
+            document.getElementById('stat-pipeline-value').innerText = '$' + totalVal.toLocaleString();
+            const totalDocs = bids.reduce((acc, b) => acc + (Array.isArray(b.documents) ? b.documents.length : 0), 0);
+            document.getElementById('stat-total-docs').innerText = totalDocs;
+            document.getElementById('stat-contracts-won').innerText = contracts.length;
+            const contractsVal = contracts.reduce((acc, c) => acc + (c.annual_value || 0), 0);
+            document.getElementById('stat-contracts-val').innerText = `$${contractsVal.toLocaleString()} annual recurring value`;
+
+            const stages = ['Identified', 'Reviewing RFP', 'Pricing & Estimating', 'Proposal Drafting', 'Submitted', 'Won'];
+            const counts = stages.map(st => bids.filter(b => b.stage === st).length);
+
+            const ctx = document.getElementById('pipelineChart').getContext('2d');
+            if (pipelineChartInstance) pipelineChartInstance.destroy();
+            pipelineChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: stages,
+                    datasets: [{
+                        label: 'Bids by Stage',
+                        data: counts,
+                        backgroundColor: ['#64748b', '#3b82f6', '#f59e0b', '#a855f7', '#6366f1', '#10b981'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' }, grid: { color: '#1e293b' } },
+                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Pipeline Kanban Renderer
+        function renderPipeline() {
+            const stages = ['Identified', 'Reviewing RFP', 'Pricing & Estimating', 'Proposal Drafting', 'Submitted', 'Won'];
+            stages.forEach(st => {
+                const col = document.getElementById('col-' + st);
+                const countBadge = document.getElementById('count-' + st);
+                const stageBids = bids.filter(b => b.stage === st);
+                countBadge.innerText = stageBids.length;
+
+                col.innerHTML = stageBids.length === 0
+                    ? '<div class="text-[11px] text-slate-600 text-center py-8 border border-dashed border-slate-800/80 rounded-xl">Drop bid card here</div>'
+                    : '';
+
+                stageBids.forEach(b => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-800/90 border border-slate-700/80 p-3.5 rounded-xl shadow cursor-grab active:cursor-grabbing hover:border-blue-500 transition space-y-2';
+                    card.draggable = true;
+                    card.ondragstart = (ev) => dragBid(ev, b.id);
+                    card.onclick = (ev) => {
+                        if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION' && ev.target.tagName !== 'BUTTON') {
+                            openEditBidModal(b.id);
+                        }
+                    };
+
+                    const docCount = Array.isArray(b.documents) ? b.documents.length : 0;
+                    const docBadge = docCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded font-semibold">📎 ${docCount}</span>` : '';
+                    const rfpBadge = b.rfp_html ? `<span class="text-[10px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded font-semibold">📑 10-Sec RFP</span>` : '';
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start gap-1">
+                            <span class="text-[10px] px-2 py-0.5 bg-slate-900 text-slate-300 rounded font-semibold truncate">${b.jurisdiction || 'Federal'}</span>
+                            <button onclick="openEditBidModal('${b.id}')" class="text-[10px] px-2 py-0.5 bg-slate-700 hover:bg-blue-600 text-slate-200 hover:text-white rounded font-semibold transition">Edit</button>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-white leading-snug">${b.title}</h4>
+                        <p class="text-[11px] text-slate-400 truncate">${b.agency}</p>
+                        ${(docBadge || rfpBadge) ? `<div class="flex flex-wrap gap-1">${docBadge}${rfpBadge}</div>` : ''}
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-700/60 text-xs">
+                            <span class="font-bold text-emerald-400">$${(b.estimated_value || 0).toLocaleString()}</span>
+                            <select onchange="updateStage('${b.id}', this.value)" class="bg-slate-900 text-[10px] text-slate-300 rounded px-1.5 py-1 border border-slate-700">
+                                ${stages.map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                    col.appendChild(card);
+                });
+            });
+        }
+
+        // Contracts Ledger Renderer
+        function renderContracts() {
+            const tbody = document.getElementById('contracts-table-body');
+            if (contracts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500 text-xs">No active contracts yet. Drag a bid to "Won 🏆" in the pipeline to activate.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            contracts.forEach(c => {
+                const linkedBid = bids.find(b => b.id === c.bid_id);
+                const hasRfp = linkedBid && linkedBid.rfp_html;
+                const docCount = linkedBid && Array.isArray(linkedBid.documents) ? linkedBid.documents.length : 0;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40';
+                tr.innerHTML = `
+                    <td class="p-3.5 font-semibold text-white">${c.contract_name}</td>
+                    <td class="p-3.5 text-slate-300">${c.agency}</td>
+                    <td class="p-3.5 text-emerald-400 font-bold">$${(c.annual_value || 0).toLocaleString()}</td>
+                    <td class="p-3.5">
+                        <span class="px-2.5 py-1 bg-purple-500/15 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold">
+                            ${hasRfp ? '📑 10-Sec RFP' : 'No RFP'} • 📎 ${docCount} File(s)
+                        </span>
+                    </td>
+                    <td class="p-3.5">
+                        <button onclick="openEditBidModal('${c.bid_id}')" class="text-xs text-blue-400 hover:underline font-semibold">Open Package & Files</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Deadlines Renderer
+        function renderDeadlines() {
+            const container = document.getElementById('deadlines-list');
+            const activeBids = bids.filter(b => b.stage !== 'Won' && b.stage !== 'Lost');
+            if (activeBids.length === 0) {
+                container.innerHTML = '<div class="p-6 bg-slate-800/40 border border-dashed border-slate-700 rounded-xl text-center text-xs text-slate-400">No upcoming deadlines scheduled. Add bids or upload an RFP to populate this calendar.</div>';
+                return;
+            }
+            container.innerHTML = '';
+            activeBids.forEach(b => {
+                const div = document.createElement('div');
+                div.className = 'p-4 bg-slate-800/80 border border-slate-700 hover:border-blue-500 cursor-pointer rounded-xl flex justify-between items-center transition';
+                div.onclick = () => openEditBidModal(b.id);
+                div.innerHTML = `
+                    <div>
+                        <h4 class="text-sm font-bold text-white">${b.title}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">${b.agency} • Stage: <span class="text-blue-400 font-semibold">${b.stage}</span></p>
+                    </div>
+                    <span class="text-xs px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-lg font-bold">Due: ${b.submission_deadline || 'TBD'}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function populateCopilotBidDropdown() {
+            const select = document.getElementById('copilot-target-bid');
+            select.innerHTML = '<option value="__NEW__">+ Automatically Create New Bid from Uploaded RFP</option>';
+            bids.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.id;
+                opt.innerText = `Attach & Generate for Existing Bid: ${b.title} (${b.agency})`;
+                select.appendChild(opt);
+            });
+        }
+
+        // =========================================================================
+        // 10-SECTION FULL GOVERNMENT RFP RESPONSE PACKAGE GENERATOR ENGINE
+        // =========================================================================
+        async function generateComplete10SectionRFP() {
+            const fileInput = document.getElementById('rfp-file-input');
+            const files = Array.from(fileInput.files);
+            const targetBidId = document.getElementById('copilot-target-bid').value;
+            const existingBid = targetBidId !== '__NEW__' ? bids.find(b => b.id === targetBidId) : null;
+
+            if (!files.length && !existingBid) {
+                showToast('Please upload a solicitation file or select an existing bid.', '⚠️');
+                return;
+            }
+
+            const btn = document.getElementById('generate-rfp-btn');
+            btn.innerHTML = '<span>⏳ Parsing Solicitation & Compiling 10-Section Government RFP Package...</span>';
+            btn.disabled = true;
+
+            // Extract text from uploaded files for scope detection
+            let extractedText = '';
+            const newlyAttachedMeta = [];
+
+            for (const file of files) {
+                const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+                const meta = { fileId, name: file.name, size: file.size, type: file.type };
+                await saveFileBlobToDB(meta, file);
+                newlyAttachedMeta.push(meta);
+
+                try {
+                    const raw = await file.text();
+                    // Keep printable ASCII/UTF-8 snippets if text/CSV/uncompressed
+                    const cleaned = raw.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (cleaned.length > 40) {
+                        extractedText += ` [${file.name}]: ${cleaned.substring(0, 2500)} `;
+                    }
+                } catch (err) {
+                    // Binary PDF/DOCX handled via metadata + overrides
+                }
+            }
+
+            // Determine Project Metadata
+            const primaryFileName = files.length > 0 ? files[0].name : (existingBid ? existingBid.title : 'Government Custodial Solicitation');
+            const cleanTitle = existingBid
+                ? existingBid.title
+                : primaryFileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+
+            const solNumOverride = document.getElementById('rfp-override-solnum').value.trim();
+            const solNum = solNumOverride || (existingBid && existingBid.solNum) || ('RFP-' + Math.floor(100000 + Math.random() * 900000));
+            const agencyName = existingBid ? existingBid.agency : (extractedText.match(/Gwinnett|GSA|Georgia|County|School|Department/i) ? 'Government Procurement Agency (Extracted from Solicitation)' : 'Contracting & Procurement Office');
+            const jurisdiction = existingBid ? existingBid.jurisdiction : 'Gwinnett County / GCPS';
+
+            // Sync Pricing Calculator with Overrides
+            const sqftOverride = parseFloat(document.getElementById('rfp-override-sqft').value);
+            if (sqftOverride && sqftOverride > 0) {
+                document.getElementById('calc-sqft').value = sqftOverride;
+            }
+            const pricing = calculatePricing();
+
+            const serviceFreq = document.getElementById('rfp-override-freq').value;
+            const wageRule = document.getElementById('rfp-override-wage').value;
+            const specialNotes = document.getElementById('rfp-override-notes').value.trim() || 'Standard restricted government facility badging, background clearance, and E-Verify compliance.';
+            const todayFormatted = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Build Past Performance Rows from Master Profile
+            const refLines = (companyProfile.references || '').split('\n').filter(l => l.trim().length > 0);
+            const refTableRows = refLines.map((line, i) => {
+                const parts = line.split('|').map(p => p.trim());
+                return `
+                    <tr class="border-b border-slate-300">
+                        <td class="p-2 font-semibold">${parts[0] || `Reference Contract #${i + 1}`}</td>
+                        <td class="p-2">${parts[1] || 'Commercial & Public Facility Janitorial'}</td>
+                        <td class="p-2">${parts[2] || '50,000+ Sq. Ft.'}</td>
+                        <td class="p-2 font-semibold">${parts[3] || '$125,000/yr'}</td>
+                        <td class="p-2">${parts[4] || 'Active'}</td>
+                        <td class="p-2">${parts[5] || 'Available Upon Request'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Build CLIN Pricing Rows HTML
+            const clinRowsHtml = pricing.clinRows.map(r => `
+                <tr class="border-b border-slate-300">
+                    <td class="p-2 font-mono font-bold">CLIN ${r.clin}</td>
+                    <td class="p-2">${r.period}</td>
+                    <td class="p-2 text-right">$${r.monthly.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="p-2 text-right font-bold">$${r.annual.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+            `).join('');
+
+            const supervisorRatio = pricing.ftes >= 6 ? '1 Dedicated Working Site Supervisor per 6 Technicians' : '1 Working Lead Technician + Weekly Field Operations Manager Audit';
+
+            // Construct Complete 10-Section White-Paper RFP Package
+            const full10SectionHtml = `
+                <!-- =============================================================== -->
+                <!-- SECTION 1: COVER PAGE AND ADMINISTRATIVE FORMS                  -->
+                <!-- =============================================================== -->
+                <div id="sec-1" class="border-2 border-slate-900 p-6 sm:p-8 space-y-5">
+                    <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-600">FORMAL TECHNICAL & COST PROPOSAL SUBMISSION</p>
+                            <h1 class="text-2xl font-extrabold text-slate-950 mt-1">${cleanTitle}</h1>
+                            <p class="text-sm font-semibold text-slate-700 mt-1">Solicitation / RFP Number: <span class="font-mono">${solNum}</span></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-3 py-1 bg-slate-900 text-white text-xs font-extrabold uppercase tracking-wider">ORIGINAL SUBMISSION</span>
+                            <p class="text-xs text-slate-600 mt-2">Date: ${todayFormatted}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 border border-slate-300 text-xs">
+                        <div class="space-y-1">
+                            <p class="font-bold uppercase text-slate-500">Submitted To (Issuing Agency):</p>
+                            <p class="font-bold text-slate-900 text-sm">${agencyName}</p>
+                            <p class="text-slate-700">Jurisdiction: ${jurisdiction}</p>
+                            <p class="text-slate-700">Reference File(s): ${files.length > 0 ? files.map(f => f.name).join(', ') : 'Attached Solicitation Package'}</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="font-bold uppercase text-slate-500">Submitted By (Prime Contractor):</p>
+                            <p class="font-bold text-slate-900 text-sm">${companyProfile.legalName}</p>
+                            <p class="text-slate-700">${companyProfile.address}</p>
+                            <p class="text-slate-700">${companyProfile.contact}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 1: Cover Page, Corporate Credentials & Administrative Representations</h3>
+                        <table class="w-full text-xs border border-slate-300 mt-2">
+                            <tbody>
+                                <tr class="border-b border-slate-300">
+                                    <td class="p-2 font-bold bg-slate-100 w-1/4">Legal Entity Name</td>
+                                    <td class="p-2 w-1/4">${companyProfile.legalName}</td>
+                                    <td class="p-2 font-bold bg-slate-100 w-1/4">SAM.gov UEI</td>
+                                    <td class="p-2 font-mono font-bold w-1/4">${companyProfile.uei}</td>
+                                </tr>
+                                <tr class="border-b border-slate-300">
+                                    <td class="p-2 font-bold bg-slate-100">CAGE Code</td>
+                                    <td class="p-2 font-mono font-bold">${companyProfile.cage}</td>
+                                    <td class="p-2 font-bold bg-slate-100">Federal Tax ID (EIN)</td>
+                                    <td class="p-2 font-mono font-bold">${companyProfile.ein}</td>
+                                </tr>
+                                <tr class="border-b border-slate-300">
+                                    <td class="p-2 font-bold bg-slate-100">E-Verify Company ID</td>
+                                    <td class="p-2 font-mono font-bold">${companyProfile.everify}</td>
+                                    <td class="p-2 font-bold bg-slate-100">Primary NAICS</td>
+                                    <td class="p-2 font-mono">${companyProfile.naics}</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-bold bg-slate-100">Set-Aside & Business Status</td>
+                                    <td colspan="3" class="p-2 font-semibold">${companyProfile.certs}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-xs space-y-2">
+                        <p class="font-bold text-slate-900">Transmittal Attestation & Representations:</p>
+                        <p>${companyProfile.legalName} hereby submits this binding proposal to furnish all supervision, uniformed background-checked labor, commercial equipment, and green-certified cleaning supplies required for <strong>${cleanTitle} (${solNum})</strong>. Offeror certifies that: (a) pricing remains valid for 120 calendar days; (b) Offeror is not debarred or suspended on SAM.gov or State of Georgia excluded parties lists; and (c) all addenda and mandatory site conditions have been incorporated.</p>
+                        <div class="grid grid-cols-2 gap-6 pt-4">
+                            <div class="border-t border-slate-800 pt-1">
+                                <p class="font-bold">${companyProfile.signatory}</p>
+                                <p class="text-slate-600">Authorized Signatory — ${companyProfile.legalName}</p>
+                            </div>
+                            <div class="border-t border-slate-800 pt-1">
+                                <p class="font-bold">${todayFormatted}</p>
+                                <p class="text-slate-600">Date of Execution</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 2: TECHNICAL APPROACH AND METHODOLOGY                   -->
+                <!-- =============================================================== -->
+                <div id="sec-2" class="page-break space-y-3">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 2: Technical Approach, Operational Methodology & Task Matrix</h3>
+                    <p class="text-xs"><strong>2.1 Operational Execution Plan:</strong> ${companyProfile.legalName} executes facility maintenance across approximately <strong>${pricing.sqft.toLocaleString()} cleanable square feet</strong> on a <strong>${serviceFreq}</strong> schedule using a zone-cleaning and team-specialist model. High-touch surfaces, restrooms, lobbies, and public corridors are sanitized first using color-coded microfiber systems (Red for toilets/urinals, Yellow for restroom sinks/counters, Blue for glass/mirrors, Green for general office/breakroom surfaces) to eliminate cross-contamination.</p>
+                    
+                    <table class="w-full text-xs border border-slate-300">
+                        <thead class="bg-slate-100 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-2 text-left">Frequency</th>
+                                <th class="p-2 text-left">Facility Area</th>
+                                <th class="p-2 text-left">Standard Operating Task Matrix</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-300">
+                            <tr>
+                                <td class="p-2 font-bold">Daily / Per Shift</td>
+                                <td class="p-2">Restrooms, Lobbies, Offices & Breakrooms</td>
+                                <td class="p-2">Empty all trash/recycling receptacles & replace liners; sanitize toilets, urinals, sinks, faucets, and dispensers with EPA List N hospital-grade disinfectant; restock paper/soap consumables; HEPA vacuum all carpets/walk-off mats; damp mop hard floors with neutral Green Seal cleaner; sanitize door handles, elevator buttons, and railings.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold">Weekly</td>
+                                <td class="p-2">All Interior Zones & Stairwells</td>
+                                <td class="p-2">High/low dusting of vents, ledges, blinds, and partitions; detail-scrub restroom ceramic tile & grout; spot-clean interior partition glass; sweep and damp-mop stairwells and landings; buff/burnish VCT/terrazzo corridors.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold">Monthly / Quarterly</td>
+                                <td class="p-2">Hard Floors, Carpets & High Ceilings</td>
+                                <td class="p-2">Machine scrub & recoat resilient flooring; hot-water carpet extraction in high-traffic lanes; deep-clean breakroom appliances and vents; detail wash interior/exterior entrance glass.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="text-xs"><strong>2.2 Emergency Response, Biohazard Cleanup & Special Requests SOP:</strong> KLB maintains a 24/7/365 rapid-response dispatch line with a guaranteed <strong>2-hour on-site arrival SLA</strong> for urgent spills, plumbing overflows, or VIP event turnovers. All technicians are trained under OSHA 29 CFR 1910.1030 for Bloodborne Pathogens and Biohazard/Bodily Fluid Remediation using dedicated biohazard spill kits, red biohazard bags, PPE (nitrile gloves, face shields, fluid-resistant gowns), and EPA-registered tuberculocidal disinfectants.</p>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 3: STAFFING AND WAGE PLAN                               -->
+                <!-- =============================================================== -->
+                <div id="sec-3" class="space-y-3">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 3: Staffing Allocation & Prevailing Wage / SCA Compliance Plan</h3>
+                    <p class="text-xs">Based on an industry-benchmarked production rate of <strong>${pricing.prod.toLocaleString()} sq. ft./hour</strong> across <strong>${pricing.sqft.toLocaleString()} sq. ft.</strong> (${pricing.freq} days/week), KLB allocates the following dedicated workforce:</p>
+
+                    <table class="w-full text-xs border border-slate-300">
+                        <thead class="bg-slate-100 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-2 text-left">Daily Labor Hours</th>
+                                <th class="p-2 text-left">Weekly Labor Hours</th>
+                                <th class="p-2 text-left">Monthly Labor Hours</th>
+                                <th class="p-2 text-left">Total FTEs</th>
+                                <th class="p-2 text-left">Supervision Ratio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-2 font-bold">${pricing.dailyHours.toFixed(1)} hrs/day</td>
+                                <td class="p-2 font-bold">${pricing.weeklyHours.toFixed(1)} hrs/wk</td>
+                                <td class="p-2 font-bold">${Math.round(pricing.monthlyHours)} hrs/mo</td>
+                                <td class="p-2 font-extrabold text-blue-900">${pricing.ftes.toFixed(1)} FTE</td>
+                                <td class="p-2">${supervisorRatio}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="text-xs"><strong>3.1 Wage Determination & Fringe Compliance (${wageRule}):</strong> KLB guarantees full compliance with <strong>${wageRule}</strong>. Base hourly wages are budgeted at or above <strong>$${pricing.wage.toFixed(2)}/hour</strong> plus a <strong>${pricing.burdenPct}%</strong> fringe benefit and payroll tax package covering FICA, FUTA/SUTA, Workers' Compensation, paid holidays, and health/welfare benefits. Certified payroll records are maintained digitally for contracting officer audit.</p>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 4: PRICING AND COST PROPOSAL (5-YEAR CLIN SCHEDULE)     -->
+                <!-- =============================================================== -->
+                <div id="sec-4" class="page-break space-y-3">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 4: Pricing & Cost Proposal (Base Year + Option Years 1–4 CLIN Schedule)</h3>
+                    <p class="text-xs"><strong>4.1 Itemized Monthly Cost Build-Up (Base Period):</strong></p>
+                    <table class="w-full text-xs border border-slate-300">
+                        <thead class="bg-slate-100 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-2 text-left">Cost Element</th>
+                                <th class="p-2 text-left">Basis / Rate</th>
+                                <th class="p-2 text-right">Monthly Amount</th>
+                                <th class="p-2 text-right">Annual Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-300">
+                            <tr>
+                                <td class="p-2 font-semibold">Direct Custodial & Supervisory Labor</td>
+                                <td class="p-2">${Math.round(pricing.monthlyHours)} hrs/mo @ $${pricing.wage.toFixed(2)}/hr avg</td>
+                                <td class="p-2 text-right">$${pricing.directLabor.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2 text-right">$${(pricing.directLabor * 12).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold">Fringe Benefits, Health & Welfare & Payroll Taxes</td>
+                                <td class="p-2">${pricing.burdenPct}% of Direct Labor</td>
+                                <td class="p-2 text-right">$${pricing.fringe.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2 text-right">$${(pricing.fringe * 12).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold">Green Cleaning Supplies, Consumables & Equipment</td>
+                                <td class="p-2">${pricing.suppliesPct}% of Burdened Labor</td>
+                                <td class="p-2 text-right">$${pricing.suppliesCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2 text-right">$${(pricing.suppliesCost * 12).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold">General & Administrative Overhead (G&A)</td>
+                                <td class="p-2">${pricing.overheadPct}% of Direct & Indirect Costs</td>
+                                <td class="p-2 text-right">$${pricing.overheadCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2 text-right">$${(pricing.overheadCost * 12).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold">Contractor Fee / Profit Margin</td>
+                                <td class="p-2">${pricing.marginPct}% Target Margin</td>
+                                <td class="p-2 text-right">$${pricing.profitCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2 text-right">$${(pricing.profitCost * 12).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                            <tr class="bg-slate-100 font-extrabold">
+                                <td colspan="2" class="p-2">TOTAL FIRM-FIXED-PRICE (BASE YEAR 1)</td>
+                                <td class="p-2 text-right">$${pricing.recommendedMonthly.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2 text-right">$${pricing.baseAnnual.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="text-xs pt-2"><strong>4.2 Multi-Year Contract Line Item Number (CLIN) Pricing Schedule (${pricing.escalationPct}% Annual Option Escalation):</strong></p>
+                    <table class="w-full text-xs border border-slate-300">
+                        <thead class="bg-slate-100 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-2 text-left">CLIN</th>
+                                <th class="p-2 text-left">Period of Performance</th>
+                                <th class="p-2 text-right">Fixed Monthly Price</th>
+                                <th class="p-2 text-right">Total Annual Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${clinRowsHtml}
+                            <tr class="bg-slate-900 text-white font-extrabold">
+                                <td colspan="3" class="p-2 text-right">TOTAL 5-YEAR EVALUATED CONTRACT VALUE (CLINs 0001–0005):</td>
+                                <td class="p-2 text-right">$${pricing.fiveYearTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 5: COMPLIANCE, SAFETY, AND CERTIFICATIONS               -->
+                <!-- =============================================================== -->
+                <div id="sec-5" class="space-y-2 text-xs">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 5: Compliance, OSHA Safety Programs & Socio-Economic Certifications</h3>
+                    <p><strong>5.1 State & Local Business Licensing:</strong> ${companyProfile.legalName} maintains active good standing and business licensure: <em>${companyProfile.licenses}</em>. Copies of active business licenses and W-9 are enclosed in the administrative attachment packet.</p>
+                    <p><strong>5.2 OSHA 29 CFR 1910 Safety Program:</strong> KLB enforces a zero-incident safety program incorporating: (1) <strong>Hazard Communication (29 CFR 1910.1200)</strong> with bilingual Safety Data Sheets (SDS) maintained in every janitor closet and mobile QR access; (2) <strong>Bloodborne Pathogens Exposure Control Plan (29 CFR 1910.1030)</strong>; (3) mandatory PPE and slip/fall wet-floor signage protocols; and (4) Lockout/Tagout & electrical cord safety inspections.</p>
+                    <p><strong>5.3 Socio-Economic & Diversity Certifications:</strong> ${companyProfile.certs}.</p>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 6: INSURANCE AND BONDING                                -->
+                <!-- =============================================================== -->
+                <div id="sec-6" class="space-y-2 text-xs">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 6: Insurance Coverage (COI) & Performance / Fidelity Bonding</h3>
+                    <p><strong>6.1 Certificates of Insurance (COI):</strong> ${companyProfile.insurance} Upon award, ${companyProfile.legalName} will furnish an updated ACORD Certificate of Liability Insurance naming <strong>${agencyName}</strong> as Additional Insured with a Waiver of Subrogation.</p>
+                    <p><strong>6.2 Bonding & Janitorial Fidelity Attestation:</strong> ${companyProfile.bonding}</p>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 7: SECURITY AND BACKGROUND SCREENING                    -->
+                <!-- =============================================================== -->
+                <div id="sec-7" class="space-y-2 text-xs">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 7: Security Clearance, Background Screening & E-Verify Compliance</h3>
+                    <p><strong>7.1 Pre-Employment Criminal & Drug Screening:</strong> Every KLB employee undergoes a comprehensive 7-year national/county criminal background check, GCIC/GBI fingerprint vetting (where required for courthouses, police facilities, or public schools), and a 10-panel pre-employment and random drug screening prior to site assignment.</p>
+                    <p><strong>7.2 Restricted Facility Badging & Site Security:</strong> ${specialNotes} All staff wear high-visibility KLB photo ID badges alongside agency-issued access credentials, sign in/out via supervisor logs, and adhere to strict key-control and alarm-arming SOPs.</p>
+                    <p><strong>7.3 Federal & Georgia E-Verify Compliance:</strong> ${companyProfile.legalName} is a registered participant in the Federal E-Verify program (<strong>E-Verify Company ID: ${companyProfile.everify}</strong>) in full compliance with the Georgia Security and Immigration Compliance Act (O.C.G.A. § 13-10-91).</p>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 8: PAST PERFORMANCE AND REFERENCES                      -->
+                <!-- =============================================================== -->
+                <div id="sec-8" class="page-break space-y-3 text-xs">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 8: Relevant Past Performance & Client References</h3>
+                    <p>${companyProfile.legalName} demonstrates a consistent track record of delivering high-scoring custodial maintenance for government and large commercial facilities:</p>
+                    <table class="w-full text-xs border border-slate-300">
+                        <thead class="bg-slate-100 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-2 text-left">Client / Agency</th>
+                                <th class="p-2 text-left">Scope of Services</th>
+                                <th class="p-2 text-left">Sq. Ft.</th>
+                                <th class="p-2 text-left">Annual Value</th>
+                                <th class="p-2 text-left">Period</th>
+                                <th class="p-2 text-left">Reference Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${refTableRows}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 9: QUALITY CONTROL AND CONTINUITY PLAN                  -->
+                <!-- =============================================================== -->
+                <div id="sec-9" class="space-y-3 text-xs">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 9: Formal Quality Control Plan (QCP) & Continuity of Operations</h3>
+                    <p><strong>9.1 Multi-Tier Inspection Schedule & 100-Point Scoring Rubric:</strong> KLB utilizes a digital mobile inspection app with timestamped photo verification. Site Supervisors conduct <strong>daily walkthrough inspections</strong>; Operations Managers conduct <strong>weekly 100-point scored audits</strong> (Minimum passing threshold: <strong>95%</strong> across Restrooms, Floors, Dusting/Surfaces, Trash/Recycling, and Safety/Closets).</p>
+                    <p><strong>9.2 Corrective Action Request (CAR) Workflow:</strong> Any deficiency below 95% or client ticket triggers an immediate CAR with a <strong>4-hour remediation window</strong> (or immediate dispatch for safety/restroom issues), verified by before-and-after photographic proof submitted to the Contracting Officer's Representative (COR).</p>
+                    <p><strong>9.3 Staffing Contingency & Inclement Weather Continuity:</strong> KLB maintains a cross-trained <strong>float pool equal to 15% of total contract FTEs</strong> stationed within Metro Atlanta/Gwinnett County to cover unscheduled absences, PTO, or turnover with zero missed shifts. During severe weather or public health emergencies, KLB coordinates directly with agency facility directors to prioritize essential emergency/sanitization zones.</p>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SECTION 10: EQUIPMENT AND GREEN CLEANING INVENTORY              -->
+                <!-- =============================================================== -->
+                <div id="sec-10" class="space-y-2 text-xs">
+                    <h3 class="text-sm font-extrabold uppercase bg-slate-900 text-white px-3 py-1.5">Section 10: Dedicated Commercial Equipment & Green Cleaning Chemical Inventory</h3>
+                    <p><strong>10.1 Commercial Machinery & Equipment Dedicated to Contract:</strong> ${companyProfile.equipment}</p>
+                    <p><strong>10.2 Approved Eco-Friendly / Green-Certified Chemicals & Consumables:</strong> ${companyProfile.chemicals}</p>
+                </div>
+            `;
+
+            // Attach or Create Bid in Pipeline
+            const summaryNote = `10-Section Government RFP Package Generated (${todayFormatted}) | Sol #: ${solNum} | ${pricing.sqft.toLocaleString()} SqFt | Base Annual: $${Math.round(pricing.baseAnnual).toLocaleString()} | 5-Yr Total: $${Math.round(pricing.fiveYearTotal).toLocaleString()}.`;
+
+            if (existingBid) {
+                if (!Array.isArray(existingBid.documents)) existingBid.documents = [];
+                existingBid.documents.push(...newlyAttachedMeta);
+                existingBid.solNum = solNum;
+                existingBid.estimated_value = Math.round(pricing.baseAnnual);
+                existingBid.stage = 'Proposal Drafting';
+                existingBid.rfp_html = full10SectionHtml;
+                existingBid.notes = existingBid.notes ? `${existingBid.notes}\n\n${summaryNote}` : summaryNote;
+                lastCopilotLinkedBidId = existingBid.id;
+            } else {
+                const newBid = {
+                    id: 'bid_' + Date.now(),
+                    title: cleanTitle,
+                    solNum: solNum,
+                    agency: agencyName,
+                    jurisdiction: jurisdiction,
+                    estimated_value: Math.round(pricing.baseAnnual),
+                    stage: 'Proposal Drafting',
+                    submission_deadline: '',
+                    notes: summaryNote,
+                    rfp_html: full10SectionHtml,
+                    documents: newlyAttachedMeta
+                };
+                bids.push(newBid);
+                lastCopilotLinkedBidId = newBid.id;
+            }
+
+            saveAndRefresh();
+            fileInput.value = '';
+
+            // Render Output
+            document.getElementById('copilot-results').classList.remove('hidden');
+            document.getElementById('copilot-link-status').innerText = `✅ Complete 10-Section RFP Response Package Generated & Saved to "${cleanTitle}"!`;
+            document.getElementById('rfp-print-container').innerHTML = full10SectionHtml;
+
+            btn.innerHTML = '<span>✨ Generate Complete 10-Section Government RFP Response Package</span>';
+            btn.disabled = false;
+            showToast('10-Section Government RFP Package generated & linked to bid!');
+        }
+
+        function openLinkedBidFromCopilot() {
+            if (lastCopilotLinkedBidId) openEditBidModal(lastCopilotLinkedBidId);
+        }
+
+        function copyFullPackageToClipboard() {
+            const container = document.getElementById('rfp-print-container');
+            if (!container) return;
+            const text = container.innerText;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Full 10-Section RFP Package text copied to clipboard!');
+        }
+
+        // Initial Boot
+        window.onload = function () {
+            updateProfileBadge();
+            calculatePricing();
+            populateCopilotBidDropdown();
+            renderDashboard();
+        };
+    </script>
+</body>
+</html>
