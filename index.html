@@ -1955,10 +1955,10 @@ async function loadOpportunities() {
         console.log('Loaded Sources:', data.sources);
         console.log('Loaded Opportunities:', data.opportunities);
 
-        if (data.opportunities) {
-           opportunities = data.opportunities;
-            renderDashboard();
-        }
+if (data.opportunities) {
+    window.loadedOpportunities = data.opportunities;
+    renderDashboard();
+}
 
     } catch (error) {
         console.error('Failed to load opportunities.json', error);
